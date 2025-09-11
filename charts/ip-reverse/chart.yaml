@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ip-reverse
+description: Tiny app that returns reversed client IP and stores it in SQLite
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

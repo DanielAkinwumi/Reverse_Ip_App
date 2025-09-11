@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ip-reverse
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/DanielAkinwumi/Reverse_Ip_App.git
+    targetRevision: main
+    path: charts/ip-reverse
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
