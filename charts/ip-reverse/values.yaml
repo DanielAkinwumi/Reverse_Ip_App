@@ -1,14 +1,11 @@
 image:
   repository: europe-west3-docker.pkg.dev/fbis-task/ip-reverse/ip-reverse
-  tag: "latest"
+  tag: "sha-5c2c73c1050ddbf7ddbad3ecd294e9a9ffde5b1a"
   pullPolicy: IfNotPresent
-
 replicaCount: 1
-
 service:
   type: LoadBalancer
   port: 8000
-
 resources: {}
 nodeSelector: {}
 affinity: {}
