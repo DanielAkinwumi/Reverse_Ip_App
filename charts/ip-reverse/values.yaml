@@ -1,6 +1,6 @@
 image:
   repository: europe-west3-docker.pkg.dev/fbis-task/ip-reverse/ip-reverse
-  tag: "sha-d65e087fca9943222a36fee971d47a306317f39c"
+  tag: "sha-03f68185a2100459ce9072b600307fc5ae7c633d"
   pullPolicy: IfNotPresent
 replicaCount: 1
 service:
