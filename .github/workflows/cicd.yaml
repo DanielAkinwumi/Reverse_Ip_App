@@ -18,12 +18,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Fail early if secrets are missing
-      - name: Validate required secrets
-        run: |
-          test -n "${{ secrets.GCP_PROJECT_ID }}" || { echo "❌ GCP_PROJECT_ID is missing"; exit 1; }
-          test -n "${{ secrets.GCP_CREDENTIALS }}" || { echo "❌ GCP_CREDENTIALS is missing"; exit 1; }
-        shell: bash
 
       # Auth to GCP using JSON key
       - id: auth
