@@ -1,6 +1,6 @@
 # Reverse_Ip_App
 Reverse ip App
-One-liner
+
 
 I built a tiny web service that returns the caller’s IP address reversed and logs each request. I containerized it, pushed images to Google Artifact Registry, deployed it on GKE via Helm and managed everything with Argo CD (GitOps). The entire cloud infrastructure was provisioned with Terraform.
 
@@ -72,16 +72,3 @@ Alert: fires if the probe fails for a sustained period.
 
 Grafana: exposed via LoadBalancer; configured a default Prometheus datasource so dashboards work out of the box.
 
-Key problems I solved (and how)
-
-Invalid image tag to GAR (double “//”): ensured the project ID is always present in the image path and validated the composed repo string in CI.
-
-ImagePullBackOff (403) from GAR: granted artifactregistry.reader to the GKE node service account; as a temporary workaround I also tested with an imagePullSecret.
-
-Helm chart not rendering: fixed chart layout issues (correct Chart.yaml casing and templates/ folder) so Argo CD could render and sync.
-
-Argo CD Sync button disabled: selected resources in the Sync dialog (e.g., “all”)—a simple UI nuance.
-
-Prometheus Operator CRD errors (“annotations too long”, “no matches for kind …”): trimmed oversized annotations on existing CRDs and re-applied CRDs with server-side apply; enabled Argo’s replace behavior for smoother CRD upgrades.
-
-Grafana “plugin error” on dashboards: configured a default Prometheus datasource via Helm values so panels have a working data source immediately.
