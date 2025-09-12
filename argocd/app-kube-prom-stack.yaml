@@ -6,16 +6,21 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "0"
 spec:
-  project: default
   source:
     repoURL: https://prometheus-community.github.io/helm-charts
     chart: kube-prometheus-stack
-    targetRevision: "*"   # pin later if you want
+    targetRevision: "*"
     helm:
       values: |
         grafana:
           service:
             type: LoadBalancer
+          additionalDataSources:
+            - name: Prometheus
+              type: prometheus
+              url: http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090
+              access: proxy
+              isDefault: true
   destination:
     server: https://kubernetes.default.svc
     namespace: monitoring
