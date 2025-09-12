@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 
 env:
+  PROJECT_ID: fbis-task                        # <-- set explicitly
   GAR_HOST: europe-west3-docker.pkg.dev
   GAR_REPO: ip-reverse
   GAR_IMAGE: ip-reverse
@@ -18,8 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-
-      # Auth to GCP using JSON key
+      # Auth to GCP using JSON key in repo secret GCP_CREDENTIALS
       - id: auth
         name: Auth to GCP via JSON key
         uses: google-github-actions/auth@v2
@@ -32,11 +32,15 @@ jobs:
       - name: Configure Docker for GAR
         run: gcloud auth configure-docker $GAR_HOST --quiet
 
-      # Build IMAGE_REPO once to avoid missing/empty segments
-      - name: Compose IMAGE_REPO
-        run: echo "IMAGE_REPO=${GAR_HOST}/${PROJECT_ID}/${GAR_REPO}/${GAR_IMAGE}" >> $GITHUB_ENV
-        env:
-          PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+      # Compose once and guard against missing segments
+      - name: Compose IMAGE_REPO and validate
+        run: |
+          IMAGE_REPO="${GAR_HOST}/${PROJECT_ID}/${GAR_REPO}/${GAR_IMAGE}"
+          case "$IMAGE_REPO" in
+            *"//"*) echo "❌ Bad IMAGE_REPO (double slash): $IMAGE_REPO"; exit 1;;
+          esac
+          echo "IMAGE_REPO=$IMAGE_REPO" >> $GITHUB_ENV
+          echo "✅ Using IMAGE_REPO: $IMAGE_REPO"
 
       - uses: docker/setup-buildx-action@v3
 
@@ -57,7 +61,7 @@ jobs:
 
       - name: Bump Helm image repo & tag
         run: |
-          yq -i '.image.repository = env(IMAGE_REPO) | sub(":.*$"; "")' charts/ip-reverse/values.yaml
+          yq -i '.image.repository = env(IMAGE_REPO)' charts/ip-reverse/values.yaml
           yq -i '.image.tag = "sha-${{ github.sha }}"' charts/ip-reverse/values.yaml
 
       - uses: stefanzweifel/git-auto-commit-action@v5
