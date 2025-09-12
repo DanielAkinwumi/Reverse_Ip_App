@@ -11,7 +11,7 @@ spec:
     path: charts/ip-reverse
   destination:
     server: https://kubernetes.default.svc
-    namespace: default
+    namespace: revers
   syncPolicy:
     automated:
       prune: true
